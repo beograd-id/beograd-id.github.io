@@ -6,23 +6,23 @@ const slide=document.getElementById('merch');if(!slide)return;
 // Y1 / Y2: tops of the photos under the right text and under «применение» — set to the text height + 28 so the columns close flush
 const Y1=498,Y2=902;
 const ITEMS=[
-  // block 1 (164–698): picnic cloth, the blue key (its own tall proportion), the lead text over the street sign
-  ['picnic','Плед',100,164,400,534,'50% 50%'],
-  ['key-blue','Брелок',520,164,260,534,'50% 40%'],
-  ['sign','Табличка',800,Y1,540,698-Y1,'60% 50%'],
-  // block 2 (718–1176): plate, «применение» over two small photos, the mural
+  // block 1 (164–698): keychain on the sky, the scarf girl, the lead text over a placeholder
+  ['keychain-sky','Брелок',100,164,400,534,'50% 50%'],
+  ['scarf-puffer-full','Платок',520,164,260,534,'50% 50%'],
+  ['zaglushka-1','',800,Y1,540,698-Y1,'50% 50%'],
+  // block 2 (718–1176): plate, «применение» over two small photos, the house number
   ['plate','Тарелка',100,718,400,458,'50% 50%'],
   ['key-beige','Брелок',520,Y2,242,1176-Y2,'50% 56%'],
-  ['bracelet','Браслет',782,Y2,242,1176-Y2,'55% 30%'],
-  ['facade','Мурал',1044,718,296,458,'50% 50%'],
-  // block 3 (1196–1628): «от автора» on the left, socks and necklace
-  ['socks-pile','Носки',520,1196,400,432,'0% 50%'],
-  ['necklace','Колье',940,1196,400,432,'50% 50%'],
-  // block 4 (1648–2182): gloves on the bag next to the scarf
-  ['gloves-bag','Перчатки',100,1648,400,534,'55% 50%'],
-  ['scarf','Платок',520,1648,820,534,'50% 40%'],
-  // block 5 (2202–2662): two halves
-  ['gloves-flat','Перчатки',100,2202,610,460,'50% 50%'],
+  ['zaglushka-2','',782,Y2,242,1176-Y2,'50% 50%'],
+  ['house-number','Табличка с номером дома',1044,718,296,458,'50% 50%'],
+  // block 3 (1196–1628): «цель работы» on the left, placeholder and choker
+  ['scarf-glove','Платок',520,1196,400,432,'50% 30%'],
+  ['necklace','Чокер',940,1196,400,432,'50% 50%'],
+  // block 4 (1648–2182): gloves with the cup next to a wide placeholder
+  ['gloves-bag','Перчатки',100,1648,400,534,'50% 50%'],
+  ['zaglushka-4','',520,1648,820,534,'50% 50%'],
+  // block 5 (2202–2662): graffiti and socks
+  ['graffiti','Граффити',100,2202,610,460,'50% 55%'],
   ['socks-four','Носки',730,2202,610,460,'60% 50%']];
 const END=2762; // footer top: 100 below the last row
 const sc=slide.querySelector('.g-scroll'),pg=slide.querySelector('.g-page'),box=slide.querySelector('.g-merch');
@@ -31,7 +31,7 @@ const MAP_H=873,wantMerch=location.hash==='#merch';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,MOB=window.MOB;
 const tiles=ITEMS.map(([f,cap,x,y,w,h,pos])=>{
   const el=document.createElement('figure');el.className='g-t';
-  if(MOB){el.style.order=10*(ITEMS.findIndex(it=>it[0]===f)+1);if(f==='picnic')el.classList.add('full');else if(w>=540)el.classList.add('wide')}
+  if(MOB){el.style.order=10*(ITEMS.findIndex(it=>it[0]===f)+1);if(f==='keychain-sky')el.classList.add('full');else if(w>=540)el.classList.add('wide')}
   else Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
   const im=new Image();im.src='merch/'+f+'.webp';im.alt=cap;im.decoding='async';im.loading='lazy';im.style.objectPosition=pos;
   el.append(im);box.appendChild(el);return el});
