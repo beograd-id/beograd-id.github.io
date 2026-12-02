@@ -9,18 +9,18 @@ const ITEMS=[
   // block 1 (164–698): keychain on the sky, the scarf girl, the lead text over a placeholder
   ['keychain-sky','Брелок',100,164,400,534,'50% 50%'],
   ['scarf-puffer-full','Платок',520,164,260,534,'50% 50%'],
-  ['zaglushka-1','',800,Y1,540,698-Y1,'50% 50%'],
+  ['bag','Сумка',800,Y1,540,698-Y1,'50% 45%'],
   // block 2 (718–1176): plate, «применение» over two small photos, the house number
   ['plate','Тарелка',100,718,400,458,'50% 50%'],
   ['key-beige','Брелок',520,Y2,242,1176-Y2,'50% 56%'],
-  ['zaglushka-2','',782,Y2,242,1176-Y2,'50% 50%'],
+  ['ashtray','Пепельница',782,Y2,242,1176-Y2,'50% 48%'],
   ['house-number','Табличка с номером дома',1044,718,296,458,'50% 50%'],
   // block 3 (1196–1628): «цель работы» on the left, placeholder and choker
   ['scarf-glove','Платок',520,1196,400,432,'50% 30%'],
   ['necklace','Чокер',940,1196,400,432,'50% 50%'],
   // block 4 (1648–2182): gloves with the cup next to a wide placeholder
   ['gloves-bag','Перчатки',100,1648,400,534,'50% 50%'],
-  ['zaglushka-4','',520,1648,820,534,'50% 50%'],
+  ['mousepad','Коврик для мыши',520,1648,820,534,'50% 40%'],
   // block 5 (2202–2662): graffiti and socks
   ['graffiti','Граффити',100,2202,610,460,'50% 55%'],
   ['socks-four','Носки',730,2202,610,460,'60% 50%']];
