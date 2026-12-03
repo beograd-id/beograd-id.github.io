@@ -7,49 +7,124 @@ if(window.MOB){const box=document.createElement('div');box.className='h-box';box
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const POP='cubic-bezier(.34,1.6,.55,1)',OUT='cubic-bezier(.5,0,.9,.4)',EASE='cubic-bezier(.6,0,.2,1)';
 const SCENE_MS=3600;
-// Geometry from Figma: [key, kind, boxLeft, boxTop, boxW, boxH, innerW, innerH, transform, opts]
-// kinds: paper (lays down), land (wipes in), card (pops), grow (grows up from its base), detail (pops & sways)
+// Geometry from Figma (Section 3, collages v2): [key, kind, boxLeft, boxTop, boxW, boxH, innerW, innerH, transform, opts]
+// kinds: paper (lays down), land (wipes in), card (pops), grow (grows up from its base), detail (pops & sways), sign (pops, no sway)
+// opts: src (file in img/), crop (inner img box), pos (object-position); a key repeated in the next scene travels there
 const S=[
  {y:'5000',suf:' до н. э.',cap:'мыс над слиянием Савы и Дуная',els:[
-   ['paperB','paper',1094,102,663,286],
-   ['vland','land',569,225,992,541],
-   ['vhead','detail',729,372,631.019,502.113,559,388,'rotate(167.21deg) scaleY(-1)'],
-   ['vobj','detail',1202,198,221,253]]},
+   ['h1-paper','paper',745.0,411.0,663.0,286.0,0,0,'',{src:'h/h1-paper.webp'}],
+   ['h1-arch','sign',1017.0,272.0,340.001,278.644,0,0,'',{src:'h/2dbb5.svg'}],
+   ['h1-land','land',627.0,388.0,603.0,329.0,0,0,'',{src:'h/h1-land.webp'}],
+   ['h1-vhc','detail',1066.0,350.0,221.0,253.0,0,0,'',{src:'h/h1-vhc.webp'}],
+   ['h1-grid','sign',1115.0,623.0,242.449,94.15,0,0,'',{src:'h/cf0eb.svg'}],
+   ['h1-img','paper',713.0,179.0,695.0,743.0,695.0,743.0,'rotate(180deg) scaleY(-1)',{crop:'left:-89.83%;top:-24.09%;width:194.05%;height:136.07%',src:'h/h1-img.webp'}],
+   ['h1-vinca','land',764.0,117.0,505.091,402.23,447.366,310.916,'rotate(167.21deg) scaleY(-1)',{src:'h/h1-vinca.webp'}],
+   ['h1-mask','detail',1162.0,164.0,167.803,156.64,142.156,127.073,'rotate(13.44deg)',{src:'h/h1-mask.webp'}],
+   ['h1-sit','detail',698.0,455.0,93.0,192.0,0,0,'',{src:'h/h1-sit.webp'}],
+   ['h1-idol1','detail',1020.98,596.73,111.03,179.546,71.0,167.0,'rotate(-14.69deg)',{src:'h/h1-idol1.webp'}],
+   ['h1-idol2','detail',1273.0,343.0,67.876,101.819,51.078,93.865,'rotate(10.88deg)',{src:'h/h1-idol2.webp'}]]},
  {y:'279',suf:' до н. э.',cap:'кельты · сингидун',els:[
-   ['paperB','paper',1067.74,18,715.528,453.991,663,286,'rotate(15.62deg)'],
-   ['celts','card',546,288,1034.46,681.35,962.095,536.983,'rotate(-9.03deg)'],
-   ['helmet','detail',546,54,831.807,477.683,813.911,443.951,'rotate(177.6deg) scaleY(-1)']]},
+   ['h2-img','paper',195.0,-42.0,1186.0,889.0,0,0,'',{src:'h/h2-img.webp'}],
+   ['h2-grid','sign',993.0,217.0,278.0,253.65,0,0,'',{src:'h/2a344.svg'}],
+   ['h2-land','land',776.0,325.0,537.773,354.206,500.154,279.156,'rotate(-9.03deg)',{src:'h/h2-land.webp'}],
+   ['h2-land2','land',1087.0,39.0,543.143,450.4,509.321,407.207,'rotate(-174.96deg) scaleY(-1)',{pos:'50% 100%',src:'h/h2-land2.webp'}],
+   ['h2-tork','detail',1073.0,502.0,288.052,284.394,239.0,234.0,'rotate(13.85deg)',{src:'h/h2-tork.webp'}],
+   ['h2-torc','detail',802.0,295.0,157.0,158.0,0,0,'',{src:'h/h2-torc.webp'}],
+   ['h2-coin','detail',900.0,613.0,93.0,91.0,0,0,'',{src:'h/h2-coin.webp'}],
+   ['h2-glass','detail',1239.0,449.0,108.0,73.0,0,0,'',{src:'h/h2-glass.webp'}]]},
  {y:'86',suf:' н. э.',cap:'римляне · сингидунум',els:[
-   ['paperB','paper',1109,691,715.528,453.991,663,286,'rotate(15.62deg)'],
-   ['hill','land',527,235,1586,531,1586,531,'rotate(180deg) scaleY(-1)',{crop:'left:-3.66%;top:-17.73%;width:107.21%;height:135.74%'}],
-   ['roman','grow',1001,100,727,397],
-   ['coin','detail',953,607,438,238],
-   ['boat','detail',439,388,670,365]]},
+   ['h3-grid','sign',1177.0,435.0,152.0,367.369,0,0,'',{src:'h/9c684.svg'}],
+   ['h3-col','sign',956.0,150.26,72.0,676.48,0,0,'',{src:'h/3f023.svg'}],
+   ['h3-img','paper',666.0,90.0,723.0,713.0,0,0,'',{crop:'left:-90.32%;top:-28.91%;width:195.44%;height:148.56%',src:'h/h3-img.webp'}],
+   ['h3-land','land',527.0,475.0,862.0,287.0,862.0,287.0,'rotate(180deg) scaleY(-1)',{pos:'50% 100%',src:'h/h3-land.webp'}],
+   ['h3-land2','land',763.0,449.0,238.872,148.67,226.0,123.0,'rotate(-173.26deg) scaleY(-1)',{src:'h/h3-land2.webp'}],
+   ['h3-v1','sign',1079.0,523.0,22.0,23.0,0,0,'',{src:'h/c16e2.svg'}],
+   ['h3-v2','sign',1121.0,286.0,18.0,20.0,0,0,'',{src:'h/04588.svg'}],
+   ['h3-v3','sign',1070.0,306.0,40.0,44.0,0,0,'',{src:'h/c0834.svg'}],
+   ['h3-v4','sign',897.0,369.0,28.0,31.0,0,0,'',{src:'h/46fed.svg'}],
+   ['h3-bottle','detail',1039.0,338.0,284.36,382.38,198.0,341.0,'rotate(16.01deg)',{src:'h/h3-bottle.webp'}],
+   ['h3-helm','detail',879.0,234.0,245.885,282.1,228.0,267.0,'rotate(-3.96deg)',{src:'h/h3-helm.webp'}],
+   ['h3-coin','detail',1130.0,225.0,85.0,83.0,0,0,'',{src:'h/h3-coin.webp'}],
+   ['h3-helm2','detail',564.0,524.0,232.525,227.858,184.849,177.319,'rotate(19.01deg)',{src:'h/h3-helm2.webp'}]]},
  {y:'878',suf:' н. э.',cap:'первое имя · београд',els:[
-   ['riverA','land',527,-433,1536.886,1536.886,1526.064,647.421,'rotate(45deg)'],
-   ['riverB','land',105,388,1638.33,1166.528,1508.294,639.882,'rotate(-22.41deg)'],
-   ['sign','grow',431,221,1168.093,760.379,1086.657,592.722,'rotate(9.29deg)']]},
+   ['h4-land','land',929.0,582.0,429.118,257.291,412.41,224.951,'rotate(-4.6deg)',{src:'h/h4-land.webp'}],
+   ['h4-chalice','detail',860.65,364.46,196.94,209.753,194.0,207.0,'rotate(0.82deg)',{src:'h/h4-chalice.webp'}],
+   ['h4-coin','detail',1156.0,326.0,158.0,168.0,0,0,'',{src:'h/h4-coin.webp'}],
+   ['h4-solid','detail',1067.0,215.0,126.0,127.0,0,0,'',{src:'h/h4-solid.webp'}],
+   ['h4-cross','detail',1172.0,80.0,126.945,156.061,116.153,147.736,'rotate(-4.32deg)',{src:'h/h4-cross.webp'}],
+   ['h4-ivory','detail',882.0,128.0,129.44,174.513,108.0,161.0,'rotate(8.03deg)',{src:'h/h4-ivory.webp'}],
+   ['h4-pcross','detail',661.0,529.0,211.0,179.0,0,0,'',{src:'h/h4-pcross.webp'}]]},
  {y:'1521',cap:'османы · торговый узел',els:[
-   ['plain','land',373,236,1810,768],
-   ['cart','detail',587,248,950,518],
-   ['pipe','detail',996,126,443.64,313.861,401.101,218.782,'rotate(14.78deg)'],
-   ['dzezva','detail',759,152,329,179]]},
+   ['h-panorama','land',372.0,462.0,1068.0,453.0,0,0,'',{src:'h/h-panorama.webp'}],
+   ['h5-img','paper',628.0,-31.0,812.0,914.0,0,0,'',{crop:'left:-72.78%;top:-14.79%;width:172.78%;height:114.97%',src:'h/h5-img.webp'}],
+   ['h5-osman','detail',1025.0,242.0,266.0,513.0,0,0,'',{src:'h/h5-osman.webp'}],
+   ['h5-ewer','detail',855.21,523.99,161.935,229.766,0,0,'',{src:'h/h5-ewer.webp'}],
+   ['h5-dish','detail',917.0,113.0,170.0,169.0,0,0,'',{src:'h/h5-dish.webp'}],
+   ['h5-tile','detail',1132.0,92.0,254.0,478.0,254.0,478.0,'rotate(180deg) scaleY(-1)',{src:'h/h5-tile.webp'}],
+   ['h5-land2','land',553.0,548.0,400.0,218.0,0,0,'',{src:'h/h5-land2.webp'}],
+   ['h5-dzh','detail',421.0,584.0,279.0,152.0,0,0,'',{src:'h/h5-dzh.webp'}],
+   ['h5-lamp','detail',824.0,308.0,155.772,174.806,95.0,147.0,'rotate(-30deg)',{src:'h/h5-lamp.webp'}]]},
  {y:'1717',cap:'австрийская империя',els:[
-   ['paperW','paper',493,23,1570,981,0,0,'',{under:true}],
-   ['eagle','detail',768,-76,929.406,686.009,830.458,452.977,'rotate(17.87deg)'],
-   ['plain','land',373,236,1810,768],
-   ['facade','grow',676,236,824,449]]},
+   ['h6-img8','paper',92.0,-62.0,1301.0,975.0,0,0,'',{src:'h/h6-img8.webp'}],
+   ['h6-img3','paper',257.0,118.0,971.0,728.0,0,0,'',{src:'h/h6-img3.webp'}],
+   ['h-panorama','land',400.0,436.0,1023.0,434.0,0,0,'',{src:'h/h-panorama.webp'}],
+   ['h6-facade','grow',657.0,426.0,509.0,277.0,0,0,'',{src:'h/h6-facade.webp'}],
+   ['h6-orel','detail',835.0,333.0,154.0,103.0,0,0,'',{src:'h/h6-orel.webp'}],
+   ['h6-stand','detail',1074.0,326.0,275.84,275.84,244.0,244.0,'rotate(-8.07deg)',{src:'h/h6-stand.webp'}],
+   ['h6-cruc','detail',621.0,460.0,110.0,283.0,0,0,'',{src:'h/h6-cruc.webp'}],
+   ['h6-cup','detail',969.0,649.0,148.0,139.0,0,0,'',{src:'h/h6-cup.webp'}],
+   ['h6-medal','detail',987.0,198.0,87.0,87.0,0,0,'',{src:'h/h6-medal.webp'}]]},
  {y:'2012',cap:'новый белград',els:[
-   ['paperW','paper',414,-355,1482.398,1818.514,1570,981,'rotate(-68.8deg)'],
-   ['tower','grow',817,177,270,619],
-   ['bridge','grow',759,-37,1302,710],
-   ['waterfront','grow',957,18,260,630],
-   ['tram','detail',817,380,877,479]]}
+   ['h7-tower','grow',1229.0,244.0,140.0,321.0,0,0,'',{src:'h/h7-tower.webp'}],
+   ['h7-img','paper',533.0,148.0,886.0,596.0,0,0,'',{crop:'left:-46.44%;top:-35.07%;width:146.5%;height:163.26%',src:'h/h7-img.webp'}],
+   ['h7-geneks','grow',1108.0,292.0,126.0,186.0,0,0,'',{src:'h/h7-geneks.webp'}],
+   ['h7-bridge','grow',817.0,283.0,558.0,304.0,0,0,'',{src:'h/h7-bridge.webp'}],
+   ['h7-bw','grow',835.0,172.0,162.0,393.0,0,0,'',{src:'h/h7-bw.webp'}],
+   ['h7-tram','detail',1104.0,479.0,250.0,137.0,0,0,'',{src:'h/h7-tram.webp'}],
+   ['h7-s0','sign',1229.0,702.0,16.516,12.808,0,0,'',{src:'h/a5f2e.svg'}],
+   ['h7-s1','sign',1344.0,321.0,19.886,9.775,0,0,'',{src:'h/2bf50.svg'}],
+   ['h7-s2','sign',1364.0,306.0,13.819,14.831,0,0,'',{src:'h/bdef0.svg'}],
+   ['h7-s3','sign',835.0,449.0,16.516,12.808,0,0,'',{src:'h/a5f2e.svg'}],
+   ['h7-s4','sign',1256.0,616.0,12.471,14.493,0,0,'',{src:'h/7e8f4.svg'}],
+   ['h7-s5','sign',1317.0,676.0,12.471,14.493,0,0,'',{src:'h/7e8f4.svg'}],
+   ['h7-s6','sign',1357.97,534.0,12.551,14.493,0,0,'',{src:'h/1a2a7.svg'}],
+   ['h7-s7','sign',1237.0,231.0,9.438,13.482,0,0,'',{src:'h/da3fc.svg'}],
+   ['h7-s8','sign',1253.0,256.0,9.438,13.482,0,0,'',{src:'h/da3fc.svg'}],
+   ['h7-s9','sign',1357.0,436.0,14.156,9.775,0,0,'',{src:'h/ec1e8.svg'}],
+   ['h7-s10','sign',1058.0,283.0,13.819,14.831,0,0,'',{src:'h/bdef0.svg'}],
+   ['h7-s11','sign',1209.0,715.0,19.886,9.775,0,0,'',{src:'h/2bf50.svg'}],
+   ['h7-s12','sign',1084.0,702.0,12.471,14.493,0,0,'',{src:'h/7e8f4.svg'}],
+   ['h7-s13','sign',804.0,630.0,12.808,12.134,0,0,'',{src:'h/2c8e4.svg'}],
+   ['h7-s14','sign',753.0,565.0,19.886,9.775,0,0,'',{src:'h/2bf50.svg'}],
+   ['h7-s15','sign',1033.0,293.0,13.145,10.773,0,0,'',{src:'h/822f7.svg'}],
+   ['h7-s16','sign',823.0,426.0,12.471,14.493,0,0,'',{src:'h/7e8f4.svg'}],
+   ['h7-s17','sign',807.0,449.0,13.819,13.819,0,0,'',{src:'h/d4bd8.svg'}],
+   ['h7-s18','sign',1076.0,511.0,13.819,14.831,0,0,'',{src:'h/bdef0.svg'}],
+   ['h7-s19','sign',1217.0,440.0,19.886,9.775,0,0,'',{src:'h/2bf50.svg'}],
+   ['h7-s20','sign',1076.97,725.0,12.551,14.493,0,0,'',{src:'h/1a2a7.svg'}],
+   ['h7-s21','sign',956.0,506.0,19.886,9.775,0,0,'',{src:'h/2bf50.svg'}],
+   ['h7-s22','sign',730.0,582.0,14.156,9.775,0,0,'',{src:'h/ec1e8.svg'}],
+   ['h7-s23','sign',1369.0,552.0,16.516,12.808,0,0,'',{src:'h/a5f2e.svg'}],
+   ['h7-s24','sign',1379.97,350.0,12.551,14.493,0,0,'',{src:'h/1a2a7.svg'}],
+   ['h7-s25','sign',1230.0,421.0,13.145,10.773,0,0,'',{src:'h/822f7.svg'}]]},
+ {y:'2027',cap:'наше время · город к экспо',els:[
+   ['h8-v0','sign',848.0,157.0,126.327,135.571,0,0,'',{src:'h/b0df0.svg'}],
+   ['h8-img7','paper',85.0,-81.0,1269.0,951.0,0,0,'',{src:'h/h8-img7.webp'}],
+   ['h8-star','sign',876.46,307.0,31.81,36.731,0,0,'',{src:'h/8d34c.svg'}],
+   ['h8-img4','paper',483.0,217.0,916.0,589.0,0,0,'',{crop:'left:-38.86%;top:-45.55%;width:138.86%;height:161.89%',src:'h/h8-img4.webp'}],
+   ['h8-kula','grow',874.0,242.0,434.0,506.0,0,0,'',{src:'h/h8-kula.webp'}],
+   ['h8-u','sign',1157.0,571.0,130.644,107.073,0,0,'',{src:'h/c3171.svg'}],
+   ['h8-v1','sign',787.0,270.0,61.0,42.0,0,0,'',{src:'h/a989a.svg'}],
+   ['h8-v2','sign',1271.0,495.0,23.918,34.169,0,0,'',{src:'h/2d14c.svg'}],
+   ['h8-v3','sign',1298.0,449.0,35.023,35.023,0,0,'',{src:'h/fbbdc.svg'}],
+   ['h8-v4','sign',1220.0,646.0,134.0,126.947,0,0,'',{src:'h/748a1.svg'}],
+   ['h8-v5','sign',1295.0,603.0,41.857,32.46,0,0,'',{src:'h/faaf3.svg'}],
+   ['h8-v6','sign',1068.0,664.0,203.0,157.429,0,0,'',{src:'h/31f7b.svg'}]]}
 ];
 const geo=e=>{const [,,L,T,W,H,iw,ih,tr]=e;const w=iw||W,h=ih||H;
   return {left:(L+W/2-w/2)+'px',top:(T+H/2-h/2)+'px',width:w+'px',height:h+'px',transform:tr||'none'}};
 // preload
-new Set(S.flatMap(s=>s.els.map(e=>e[0]))).forEach(n=>{const im=new Image();im.src=`img/${n}.webp`});
+new Set(S.flatMap(s=>s.els.map(e=>e[9].src))).forEach(n=>{const im=new Image();im.src=`img/${n}`});
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const anim=(el,f,o)=>reduce?el.animate([f[f.length-1]],{duration:1,fill:'forwards'}):el.animate(f,o);
 const live=new Map(); // key -> {el,fx,kind}
@@ -59,8 +134,10 @@ function create(e){
   const el=document.createElement('div');el.className='el';
   const fx=document.createElement('div');fx.className='fx'+(o.crop?' crop':'');
   const sw=document.createElement('div');sw.className='sw';
-  const img=document.createElement('img');img.src=`img/${key}.webp`;img.alt='';
+  const img=document.createElement('img');img.src=`img/${o.src}`;img.alt='';img.decoding='async';
   if(o.crop){img.style.cssText='position:absolute;max-width:none;object-fit:fill;'+o.crop}
+  if(o.pos)img.style.objectPosition=o.pos;
+  if(o.src.endsWith('.svg'))img.style.objectFit='fill';
   sw.appendChild(img);fx.appendChild(sw);el.appendChild(fx);
   Object.assign(el.style,geo(e));crop.appendChild(el);
   if(!reduce){
@@ -76,9 +153,10 @@ function enter(r,delay){
     land:[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],
     card:[{transform:'scale(.6) rotate(-6deg)',opacity:0},{transform:'none',opacity:1}],
     grow:[{transformOrigin:'50% 100%',transform:'scaleY(.35)',clipPath:'inset(100% 0 0 0)'},{transformOrigin:'50% 100%',transform:'none',clipPath:'inset(0 0 0 0)'}],
-    detail:[{transform:`scale(.15) rotate(${rnd(-20,20)}deg)`,opacity:0},{transform:'none',opacity:1}]}[kind];
-  const dur={paper:600,land:800,card:600,grow:900,detail:520}[kind];
-  const ease={paper:POP,land:EASE,card:POP,grow:'cubic-bezier(.2,.9,.2,1)',detail:POP}[kind];
+    detail:[{transform:`scale(.15) rotate(${rnd(-20,20)}deg)`,opacity:0},{transform:'none',opacity:1}],
+    sign:[{transform:`scale(0) rotate(${rnd(-90,90)}deg)`,opacity:0},{transform:'none',opacity:1}]}[kind];
+  const dur={paper:600,land:800,card:600,grow:900,detail:520,sign:420}[kind];
+  const ease={paper:POP,land:EASE,card:POP,grow:'cubic-bezier(.2,.9,.2,1)',detail:POP,sign:POP}[kind];
   anim(fx,F,{duration:dur,delay,easing:ease,fill:'both'});
 }
 function leave(r,delay){
@@ -86,7 +164,7 @@ function leave(r,delay){
     {duration:300,delay,easing:OUT,fill:'forwards'});
   const done=()=>r.el.remove(); if(reduce)done(); else a.onfinish=done;
 }
-const DELAY={paper:0,land:150,card:300,grow:450,detail:750};
+const DELAY={paper:0,land:150,card:300,grow:450,detail:750,sign:900};
 function show(s){
   const keys=new Set(s.els.map(e=>e[0]));
   let i=0;[...live].forEach(([k,r])=>{if(!keys.has(k)){leave(r,i++*50);live.delete(k)}});
@@ -100,7 +178,7 @@ function show(s){
       if(JSON.stringify(from)!==JSON.stringify(g))anim(r.el,[from,g],{duration:900,easing:EASE});
     } else {
       const r=create(e);r.el.style.zIndex=z;live.set(key,r);
-      cnt[kind]=(cnt[kind]||0);enter(r,250+DELAY[kind]+cnt[kind]++*(kind==='grow'?220:130));
+      cnt[kind]=(cnt[kind]||0);enter(r,250+DELAY[kind]+cnt[kind]++*(kind==='grow'?220:kind==='sign'?35:130));
     }
   });
 }
@@ -123,9 +201,13 @@ function setYear(s,idx){
       else d.textContent=String(Math.floor(Math.random()*10));
     },45);});
 }
-let k=0;
+let k=0,timer=0,manual=false;
 function play(){show(S[k]);setYear(S[k],k);k=(k+1)%S.length}
+// the arrows: the visitor turns the pages; autoplay stops after the first press
+function go(d){manual=true;clearInterval(timer);k=((k-1+d)%S.length+S.length)%S.length;play()}
+document.getElementById('hPrev').addEventListener('click',()=>go(-1));
+document.getElementById('hNext').addEventListener('click',()=>go(1));
 anim(document.getElementById('line'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:800,easing:EASE,fill:'both'});
 anim(dot,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:300,easing:POP});
-document.fonts.ready.then(()=>setTimeout(()=>{play();setInterval(()=>{const D=window.DECK;if(!D||Math.abs(D.p-D.indexOf(document.getElementById('stage')))<1)play()},SCENE_MS)},400));
+document.fonts.ready.then(()=>setTimeout(()=>{if(manual)return;play();timer=setInterval(()=>{const D=window.DECK;if(!D||Math.abs(D.p-D.indexOf(document.getElementById('stage')))<1)play()},SCENE_MS)},400));
 })();
