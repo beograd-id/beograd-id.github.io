@@ -204,9 +204,9 @@ body{background:#141313}
 #hero .pill.sm{padding:10px 20px}
 #hero .pill:hover{background:rgba(137,134,134,.42)}
 #hero .temp{position:absolute;left:100px;top:141px;display:flex;align-items:flex-start;color:#fff;font-family:'SRBPRO',sans-serif;line-height:normal;z-index:30;white-space:nowrap}
-#hero .temp b{font-weight:400;font-size:89px}
-#hero .temp i{font-style:normal;font-size:19.767px}
-#hero .wx{position:absolute;left:220px;top:141px;width:279px;display:flex;flex-direction:column;gap:8px;font:19.767px/normal 'SRBPRO',sans-serif;color:#fff;z-index:30}
+#hero .temp b{font-weight:400;font-size:69px}
+#hero .temp i{font-style:normal;font-size:15.4px}
+#hero .wx{position:absolute;left:194px;top:141px;width:218px;display:flex;flex-direction:column;gap:6px;font:15.4px/normal 'SRBPRO',sans-serif;color:#fff;z-index:30}
 #hero .ttl{position:absolute;left:50%;top:245.02px;width:610px;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;color:#fff;z-index:5}
 #hero .ttl h1{font:400 149.595px/normal 'ProSRB',sans-serif;letter-spacing:-8.9757px;white-space:nowrap}
 #hero .ttl p{font:28.71px/normal 'SRBPRO',sans-serif;white-space:nowrap}
@@ -246,7 +246,7 @@ body{background:#141313}
 #num .suf{font-size:34px}
 #line{position:absolute;left:0;top:142px;width:853px;height:1.4px;background:#fff;transform-origin:0 50%}
 #dot{position:absolute;left:0;top:142px;width:11px;height:11px;margin:-4.8px 0 0 -5.5px;border-radius:50%;background:#fff}
-#cap{position:absolute;left:0;top:158px;font:18px/1 'SRBPRO',sans-serif;letter-spacing:.04em;height:20px;overflow:hidden;white-space:nowrap}
+#cap{position:absolute;left:0;top:153px;font:18px/1.5 'SRBPRO',sans-serif;letter-spacing:.04em;height:28px;overflow:hidden;white-space:nowrap}
 #cap span{display:inline-block}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg)}}
 @keyframes drift{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
@@ -277,7 +277,7 @@ body{background:#141313}
 #font{background:#fff}
 #font .f-vis{position:absolute;left:100px;top:160px;width:660px;height:620px;z-index:3}
 /* имя и кнопка — сразу под образцом */
-#font .f-under{position:absolute;left:100px;top:800px;width:660px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+#font .f-under{position:absolute;left:100px;top:800px;width:660px;display:flex;align-items:center;justify-content:flex-start;gap:48px;z-index:5}
 #font .f-name{font:400 var(--h2)/1 'SRBPRO',sans-serif;color:#3b342d}
 #font .f-name i{font:italic 400 13px/1 'Inter',sans-serif;opacity:.5;margin-left:14px}
 #font .f-btn{display:inline-flex;align-items:center;gap:10px;border-radius:30px;padding:10px 26px;background:#3b342d;color:#fff;
@@ -416,7 +416,7 @@ html.mob,.mob body{height:auto;overflow:visible;overscroll-behavior:auto;backgro
 .mob #num .suf{font-size:22px}
 .mob #line,.mob #dot{top:82px}
 .mob #line{width:100%}
-.mob #cap{top:96px;font-size:15px}
+.mob #cap{top:92px;font-size:15px;height:24px}
 
 /* о проекте: текст и факты с картинками; сеть карточек — только на компьютере */
 .mob #project #sys,.mob #project .tile,.mob #ppeek,.mob #project .lb{display:none}
