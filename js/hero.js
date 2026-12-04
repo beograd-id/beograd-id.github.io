@@ -19,13 +19,17 @@ if(window.MOB){
   const fit=()=>{sub.style.fontSize='12px';const fs=parseFloat(getComputedStyle(h1).fontSize),ink=h1.offsetWidth-fs*.16;
     const w=sub.scrollWidth-12*.12;sub.style.fontSize=(12*ink/w).toFixed(2)+'px'};
   Promise.all([document.fonts.load('40px ProSRB'),document.fonts.load('12px SRBPRO')]).then(fit,fit);addEventListener('resize',fit);
-  // doubles of some signs — the same as the originals
-  const G=[0,2,4,5,7,8,3,9,1,6,0,5,8,2].map(i=>{const el=document.createElement('div');el.className='fig';
-    el.innerHTML=`<img src="hero/${F[i][0]}.webp" alt="">`;hero.appendChild(el);return {el,size:F[i][4]}});
-  const P=[...figs.map(f=>({el:f.el,size:f.size})),...G];
-  const FAR=7,NEAR=.55,FLY=11;               // depth range and seconds per flight
-  const spawn=(p,d)=>{const a=Math.random()*Math.PI*2,r=.55+Math.random()*.65;
-    p.X=Math.cos(a)*r;p.Y=Math.sin(a)*r*1.25;p.d=d;p.rot=(Math.random()-.5)*50;p.vr=(Math.random()-.5)*14;p.k=.8+Math.random()*.4};
+  // flight: the 10 district signs leave the depth one after another in a fixed order, the cycle repeats without a pause.
+  // One sign comes back only after the 9 others, on another heading (golden-angle turn) — no twins side by side.
+  const ORDER=[0,5,2,7,4,9,1,6,3,8],GAP=.36;  // order of the signs (indices in F) and seconds between two launches
+  const FAR=7,SPEED=.6;                        // start depth; depth units per second (scaled by depth below)
+  const pool=F.map(()=>[]);figs.forEach((f,i)=>pool[i].push(f.el));
+  const take=i=>{let el=pool[i].pop();if(!el){el=document.createElement('div');el.className='fig';
+    el.innerHTML=`<img src="hero/${F[i][0]}.webp" alt="">`;hero.appendChild(el)}return el};
+  const live=[];let n=0,acc=0;
+  const launch=()=>{const i=ORDER[n%10],a=n*2.39996+(Math.random()-.5)*.3,r=.6+Math.random()*.55;n++;
+    const el=take(i);el.style.display='';
+    live.push({i,el,size:F[i][4],X:Math.cos(a)*r,Y:Math.sin(a)*r*1.25,d:FAR,rot:(Math.random()-.5)*50,vr:(Math.random()-.5)*14,k:.85+Math.random()*.3})};
   const draw=p=>{const W=hero.clientWidth,H=hero.clientHeight,U=Math.min(W,H*.6);
     const x=W/2+p.X*U/p.d*1.1,y=H*.47+p.Y*U/p.d*1.1,sz=p.size*.62*p.k/p.d;
     // density grows as the sign comes closer: almost clear in the distance, fully opaque up front
@@ -34,14 +38,16 @@ if(window.MOB){
     p.el.style.transform=`translate(${x-sz/2}px,${y-sz/2}px) scale(${1/p.d}) rotate(${p.rot}deg)`;
     p.el.style.transformOrigin='0 0';p.el.style.opacity=o.toFixed(3);p.el.style.zIndex=Math.round(20-p.d*2);
     return x+sz/2<0||x-sz/2>W||y+sz/2<0||y-sz/2>H};
-  const adv=(p,dt)=>{p.d-=dt*(FAR-NEAR)/FLY*(p.d/2.2+.25);p.rot+=p.vr*dt;
-    const out=draw(p);if(out&&p.d<2.5||p.d<.08){spawn(p,FAR);draw(p)}};   // leaves only past the edge of the screen
-  // start mid-flight, evenly spread in time (no waves)
-  P.sort(()=>Math.random()-.5).forEach((p,i)=>{spawn(p,FAR);for(let t=FLY*.9*(i+.5)/P.length;t>0;t-=.1)adv(p,.1)});
-  if(reduce){P.forEach(draw)}else{
+  const tick=dt=>{
+    for(acc+=dt;acc>=GAP;acc-=GAP)launch();
+    for(let j=live.length-1;j>=0;j--){const p=live[j];p.d-=dt*SPEED*(p.d/2.2+.25);p.rot+=p.vr*dt;
+      if(draw(p)&&p.d<2.5||p.d<.08){p.el.style.display='none';pool[p.i].push(p.el);live.splice(j,1)}}};  // leaves only past the edge
+  figs.forEach(f=>f.el.style.display='none');
+  for(let t=0;t<9;t+=.05)tick(.05);            // start mid-stream, as if it had always been flying
+  if(!reduce){
     let last=performance.now();
     const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
-      if(hero.getBoundingClientRect().bottom>0)for(const p of P)adv(p,dt);
+      if(hero.getBoundingClientRect().bottom>0)tick(dt);
       requestAnimationFrame(step)};
     requestAnimationFrame(step);
   }

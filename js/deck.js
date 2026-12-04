@@ -19,8 +19,26 @@ if(window.MOB){
   size();addEventListener('resize',()=>{if(!window.__isMob())location.reload();else size()});
   const menu=open=>{hdr.classList.toggle('open',open);tog.setAttribute('aria-expanded',open);tog.setAttribute('aria-label',open?'закрыть меню':'меню')};
   tog.addEventListener('click',()=>menu(!hdr.classList.contains('open')));
-  const go=DECK.go=n=>{menu(false);n=Math.max(0,Math.min(slides.length-1,n));
-    if(n===0)scrollTo({top:0,behavior:reduce?'auto':'smooth'});else slides[n].scrollIntoView({behavior:reduce?'auto':'smooth'})};
+  // screens are sticky (see stack below), so a screen's place in the page = sum of the heights above it
+  const posOf=n=>slides.slice(0,n).reduce((a,s)=>a+s.offsetHeight,0);
+  const go=DECK.go=n=>{menu(false);n=Math.max(0,Math.min(slides.length-1,n));scrollTo({top:posOf(n),behavior:reduce?'auto':'smooth'})};
+  // like the deck's cards, driven by the finger: a screen pins when its bottom reaches the window bottom,
+  // the next one slides over it from below with rounded top corners and a touch smaller, then settles flat;
+  // the covered one shrinks a little and dims
+  slides.forEach((s,i)=>{s.style.setProperty('position','sticky','important');s.style.setProperty('z-index',i+1,'important');
+    const sh=document.createElement('div');sh.className='mshade';s.appendChild(sh);s._msh=sh});
+  const pin=()=>slides.forEach(s=>s.style.top=Math.min(0,innerHeight-s.offsetHeight)+'px');
+  pin();addEventListener('resize',pin);if(window.ResizeObserver){const ro=new ResizeObserver(pin);slides.forEach(s=>ro.observe(s))}
+  const stack=()=>{const H=innerHeight;
+    slides.forEach((s,i)=>{
+      const qi=i?Math.max(0,Math.min(1,1-s.getBoundingClientRect().top/H)):1;   // how far this screen has come in
+      const n=slides[i+1],qo=n?Math.max(0,Math.min(1,1-n.getBoundingClientRect().top/H)):0; // how far the next one covers it
+      let tf='none',org='50% 0',r=0;
+      if(qi<1){const k=1-qi;r=k*32;if(!reduce)tf=`scale(${1-k*.08})`}
+      else if(qo>0&&!reduce){tf=`translateY(${-qo*24}px) scale(${1-qo*.06})`;org='50% 100%';r=qo*32}
+      s.style.setProperty('transform',tf,'important');s.style.transformOrigin=org;
+      s.style.borderRadius=r?`${r.toFixed(1)}px ${r.toFixed(1)}px 0 0`:'';
+      s._msh.style.opacity=(qo*.45).toFixed(3)})};
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
   let ticking=false;
   const check=()=>{ticking=false;
@@ -31,12 +49,12 @@ if(window.MOB){
       hdr.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('cur',b.classList.contains('pill')&&+b.dataset.go===at&&at>0));
       try{history.replaceState(null,'','#'+(slides[at].dataset.hash||slides[at].id))}catch(e){}
       dispatchEvent(new CustomEvent('deckenter',{detail:{idx:at,slide:slides[at],from:prev}}))}
-    dispatchEvent(new Event('deckchange'))};
+    stack();dispatchEvent(new Event('deckchange'))};
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(check)}},{passive:true});
   addEventListener('hashchange',()=>{if(location.hash==='#merch'&&window.__toMerch)return window.__toMerch();const i=slides.findIndex(s=>(s.dataset.hash||s.id)===location.hash.slice(1));if(i>=0&&i!==DECK.idx)go(i)});
   // start: jump to the screen named in the address once everything is laid out
   addEventListener('DOMContentLoaded',()=>{const h=location.hash.slice(1),i=slides.findIndex(s=>(s.dataset.hash||s.id)===h);
-    if(h==='merch'&&window.__toMerch)document.querySelector('#merch .g-merch').scrollIntoView();else if(i>0)slides[i].scrollIntoView();
+    if(h==='merch'&&window.__toMerch)document.querySelector('#merch .g-merch').scrollIntoView();else if(i>0)scrollTo(0,posOf(i));
     check()});
   return;
 }

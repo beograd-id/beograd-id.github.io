@@ -206,6 +206,11 @@ function play(){show(S[k]);setYear(S[k],k);k=(k+1)%S.length}
 function go(d){k=((k-1+d)%S.length+S.length)%S.length;play()}
 document.getElementById('hPrev').addEventListener('click',()=>go(-1));
 document.getElementById('hNext').addEventListener('click',()=>go(1));
+// phone: swipe the collage left/right to turn the eras (vertical scroll stays with the page)
+if(window.MOB){const box=stage.querySelector('.h-box');let x0=null,y0=0;
+  box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  box.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1)},{passive:true});}
 anim(document.getElementById('line'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:800,easing:EASE,fill:'both'});
 anim(dot,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:300,easing:POP});
 document.fonts.ready.then(()=>setTimeout(play,400));

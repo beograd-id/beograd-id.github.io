@@ -383,6 +383,8 @@ html.mob,.mob body{height:auto;overflow:visible;overscroll-behavior:auto;backgro
 .mob .slide{position:relative!important;width:auto;height:auto;transform:none!important;clip-path:none!important;visibility:visible!important;
   will-change:auto;overflow:hidden;padding:96px var(--px) 64px;z-index:auto!important}
 .mob .slide::before,.mob .shade,.mob #edge{display:none}
+/* затемнение экрана, на который наезжает следующий (deck.js) */
+.mob .mshade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:999}
 .mob .text p,.mob #project .p-body p{display:inline}
 .mob .text p.gap,.mob #project .p-body p.gap{display:block;height:14px}
 
@@ -400,10 +402,10 @@ html.mob,.mob body{height:auto;overflow:visible;overscroll-behavior:auto;backgro
 .mob #hdr[data-theme=light] .mtog{background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(59,52,45,.14);--mt:#3b342d}
 /* открытое меню — на весь экран, тёмное */
 .mob #hdr.open .mtog{background:rgba(137,134,134,.28);box-shadow:none;--mt:#fff}
-.mob #hdr .pills{display:none;position:fixed;inset:0;flex-direction:column;justify-content:center;gap:0;padding:0 var(--px);background:rgba(20,19,19,.97);color:#fff;pointer-events:auto;z-index:1}
+.mob #hdr .pills{display:none;position:fixed;inset:0;flex-direction:column;justify-content:flex-start;gap:0;padding:calc(84px + env(safe-area-inset-top)) var(--px) 0;background:rgba(20,19,19,.97);color:#fff;pointer-events:auto;z-index:1}
 .mob #hdr.open .pills{display:flex}
 .mob #hdr .pill,.mob #hdr .pill.cur{background:none!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;color:inherit!important;
-  padding:14px 0;border-radius:0;font-size:28px;pointer-events:auto}
+  padding:12px 0;border-radius:0;font-size:var(--h2);pointer-events:auto}
 .mob #hdr .pill.cur{text-decoration:underline;text-underline-offset:5px}
 .mob #hdr .pill.sm{display:none}
 
@@ -427,7 +429,12 @@ html.mob,.mob body{height:auto;overflow:visible;overscroll-behavior:auto;backgro
 
 /* о городе: текст, под ним коллаж в своей рамке на всю ширину, ниже даты */
 .mob #stage .abs{position:relative;left:auto;top:auto;width:auto}
-.mob #stage .text{margin-top:20px}
+.mob #stage{display:flex;flex-direction:column}
+/* порядок на телефоне: заголовок → коллаж → дата → текст */
+.mob #stage .title{order:1}
+.mob #stage .h-box{order:2;margin-top:20px;touch-action:pan-y}
+.mob #stage #strip{order:3}
+.mob #stage .text{order:4;margin-top:36px}
 .mob .h-box{position:relative;margin:28px calc(-1*var(--px)) 0;height:calc(var(--vw)*873px/1060);overflow:hidden}
 .mob #stage .h-box .h-crop{transform-origin:0 0;transform:translateX(calc(var(--vw)*-380px/1060)) scale(calc(var(--vw)/1060))}
 .mob #strip{height:120px;margin-top:16px}
@@ -495,7 +502,9 @@ html.mob,.mob body{height:auto;overflow:visible;overscroll-behavior:auto;backgro
 .mob #merch .g-foot{order:999;margin-top:48px;grid-template-columns:1fr;row-gap:24px}
 .mob .desk{display:none}
 .mob #merch .g-merch{scroll-margin-top:80px}
-.mob #hdr.open[data-theme=dark],.mob #hdr.open[data-theme=dark] .pills{background:#141313}
-.mob #hdr.open[data-theme=red],.mob #hdr.open[data-theme=red] .pills{background:#fc3030}
-.mob #hdr.open[data-theme=light],.mob #hdr.open[data-theme=light] .pills{background:#fff}
-.mob #hdr.open .pills{box-shadow:0 16px 30px rgba(0,0,0,.12)}
+/* открытое меню — в цвет экрана, на котором его открыли */
+.mob #hdr.open[data-theme=dark] .pills{background:#141313;color:#fff}
+.mob #hdr.open[data-theme=red] .pills{background:#fc3030;color:#fff}
+.mob #hdr.open[data-theme=light] .pills{background:#fff;color:#3b342d}
+.mob #hdr.open[data-theme=red] .mtog{background:rgba(255,255,255,.22);--mt:#fff}
+.mob #hdr.open[data-theme=light] .mtog{background:rgba(59,52,45,.08);--mt:#3b342d}
