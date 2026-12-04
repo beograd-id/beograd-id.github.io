@@ -201,7 +201,14 @@ function setYear(s,idx){
     },45);});
 }
 let k=0;
-function play(){show(S[k]);setYear(S[k],k);k=(k+1)%S.length}
+// phone: each scene is fitted into the collage window with safe margins (its pieces' bounding box, papers left out — they are backdrops)
+const fitScene=sc=>{if(!window.MOB)return;const box=crop.parentNode,W=box.clientWidth,H=box.clientHeight,PAD=20;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  sc.els.forEach(e=>{if(e[1]==='paper')return;x0=Math.min(x0,Math.max(0,e[2]));y0=Math.min(y0,Math.max(0,e[3]));x1=Math.max(x1,Math.min(1440,e[2]+e[4]));y1=Math.max(y1,Math.min(873,e[3]+e[5]))});
+  if(x1<=x0)return;const k=Math.min((W-2*PAD)/(x1-x0),(H-2*PAD)/(y1-y0));
+  crop.style.transform=`translate(${(W-(x1-x0)*k)/2-x0*k}px,${(H-(y1-y0)*k)/2-y0*k}px) scale(${k})`};
+let fitK=0;if(window.MOB)addEventListener('resize',()=>fitScene(S[fitK]));
+function play(){fitK=k;fitScene(S[k]);show(S[k]);setYear(S[k],k);k=(k+1)%S.length}
 // no autoplay: the first era is shown once, then the visitor turns the eras with the arrows
 function go(d){k=((k-1+d)%S.length+S.length)%S.length;play()}
 document.getElementById('hPrev').addEventListener('click',()=>go(-1));

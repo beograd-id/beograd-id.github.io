@@ -436,7 +436,9 @@ html.mob,.mob body{height:auto;overflow:visible;overscroll-behavior:auto;backgro
 .mob #stage #strip{order:3}
 .mob #stage .text{order:4;margin-top:36px}
 .mob .h-box{position:relative;margin:28px calc(-1*var(--px)) 0;height:calc(var(--vw)*873px/1060);overflow:hidden}
-.mob #stage .h-box .h-crop{transform-origin:0 0;transform:translateX(calc(var(--vw)*-380px/1060)) scale(calc(var(--vw)/1060))}
+/* первый экран «О городе» целиком: заголовок, коллаж на всё свободное место, дата внизу; сцена вписывается в рамку (history.js) */
+.mob #stage .h-box{height:calc(100svh - 310px);min-height:240px}
+.mob #stage .h-box .h-crop{transform-origin:0 0;transform:translateX(calc(var(--vw)*-380px/1060)) scale(calc(var(--vw)/1060));transition:transform .9s cubic-bezier(.6,0,.2,1)}
 .mob #strip{height:120px;margin-top:16px}
 .mob #num{font-size:64px}
 .mob #num .suf{font-size:22px}

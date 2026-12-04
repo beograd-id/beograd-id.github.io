@@ -22,9 +22,8 @@ if(window.MOB){
   // screens are sticky (see stack below), so a screen's place in the page = sum of the heights above it
   const posOf=n=>slides.slice(0,n).reduce((a,s)=>a+s.offsetHeight,0);
   const go=DECK.go=n=>{menu(false);n=Math.max(0,Math.min(slides.length-1,n));scrollTo({top:posOf(n),behavior:reduce?'auto':'smooth'})};
-  // like the deck's cards, driven by the finger: a screen pins when its bottom reaches the window bottom,
-  // the next one slides over it from below with rounded top corners and a touch smaller, then settles flat;
-  // the covered one shrinks a little and dims
+  // like the deck's cards: a screen pins when its bottom reaches the window bottom and the next one slides over it
+  // full width from below, with rounded top corners that flatten as it comes in; the covered one dims
   slides.forEach((s,i)=>{s.style.setProperty('position','sticky','important');s.style.setProperty('z-index',i+1,'important');
     const sh=document.createElement('div');sh.className='mshade';s.appendChild(sh);s._msh=sh});
   const pin=()=>slides.forEach(s=>s.style.top=Math.min(0,innerHeight-s.offsetHeight)+'px');
@@ -33,12 +32,27 @@ if(window.MOB){
     slides.forEach((s,i)=>{
       const qi=i?Math.max(0,Math.min(1,1-s.getBoundingClientRect().top/H)):1;   // how far this screen has come in
       const n=slides[i+1],qo=n?Math.max(0,Math.min(1,1-n.getBoundingClientRect().top/H)):0; // how far the next one covers it
-      let tf='none',org='50% 0',r=0;
-      if(qi<1){const k=1-qi;r=k*32;if(!reduce)tf=`scale(${1-k*.08})`}
-      else if(qo>0&&!reduce){tf=`translateY(${-qo*24}px) scale(${1-qo*.06})`;org='50% 100%';r=qo*32}
-      s.style.setProperty('transform',tf,'important');s.style.transformOrigin=org;
-      s.style.borderRadius=r?`${r.toFixed(1)}px ${r.toFixed(1)}px 0 0`:'';
-      s._msh.style.opacity=(qo*.45).toFixed(3)})};
+      const r=(1-qi)*28;s.style.borderRadius=r>.1?`${r.toFixed(1)}px ${r.toFixed(1)}px 0 0`:'';
+      s._msh.style.opacity=(qo*.5).toFixed(3)})};
+  // snap: a short swipe is enough — once the finger and the momentum stop half-way between two screens,
+  // the move is finished in the direction of travel (a tiny pull springs back)
+  let touching=false,dir=1,lastY=scrollY,idle=0,anim=0;
+  const ease=t=>1-Math.pow(1-t,3);
+  const glide=to=>{cancelAnimationFrame(anim);const from=scrollY,d=to-from;if(Math.abs(d)<1)return;
+    if(reduce){scrollTo(0,to);return}
+    const T=Math.min(520,260+Math.abs(d)*.35),t0=performance.now();
+    const f=now=>{const t=Math.min(1,(now-t0)/T);scrollTo(0,from+d*ease(t));if(t<1)anim=requestAnimationFrame(f);else anim=0};anim=requestAnimationFrame(f)};
+  const settle=()=>{if(touching||anim||hdr.classList.contains('open'))return;
+    const H=innerHeight,y=scrollY;
+    for(let i=1;i<slides.length;i++){const P=posOf(i);
+      if(y>P-H+1&&y<P-1){const q=(y-(P-H))/H;           // 0 = previous screen whole, 1 = this one whole
+        glide(dir>0?(q>.1?P:P-H):(q<.9?P-H:P));return}}};
+  const wait=()=>{clearTimeout(idle);idle=setTimeout(settle,120)};
+  addEventListener('touchstart',()=>{touching=true;cancelAnimationFrame(anim);anim=0;clearTimeout(idle)},{passive:true});
+  addEventListener('touchend',()=>{touching=false;wait()},{passive:true});
+  addEventListener('touchcancel',()=>{touching=false;wait()},{passive:true});
+  addEventListener('wheel',()=>{cancelAnimationFrame(anim);anim=0},{passive:true});
+  addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-lastY)>.5){dir=y>lastY?1:-1;lastY=y}if(!anim)wait()},{passive:true});
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
   let ticking=false;
   const check=()=>{ticking=false;
