@@ -6,7 +6,6 @@ if(window.MOB){const box=document.createElement('div');box.className='h-box';box
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const POP='cubic-bezier(.34,1.6,.55,1)',OUT='cubic-bezier(.5,0,.9,.4)',EASE='cubic-bezier(.6,0,.2,1)';
-const SCENE_MS=3600;
 // Geometry from Figma (Section 3, collages v2): [key, kind, boxLeft, boxTop, boxW, boxH, innerW, innerH, transform, opts]
 // kinds: paper (lays down), land (wipes in), card (pops), grow (grows up from its base), detail (pops & sways), sign (pops, no sway)
 // opts: src (file in img/), crop (inner img box), pos (object-position); a key repeated in the next scene travels there
@@ -136,7 +135,7 @@ function create(e){
   const sw=document.createElement('div');sw.className='sw';
   const img=document.createElement('img');img.src=`img/${o.src}`;img.alt='';img.decoding='async';
   if(o.crop){img.style.cssText='position:absolute;max-width:none;object-fit:fill;'+o.crop}
-  if(o.pos)img.style.objectPosition=o.pos;
+  if(o.pos){img.style.objectPosition=o.pos;img.style.objectFit='fill'} // Figma 'object-bottom' without cover = the whole image, not a crop
   if(o.src.endsWith('.svg'))img.style.objectFit='fill';
   sw.appendChild(img);fx.appendChild(sw);el.appendChild(fx);
   Object.assign(el.style,geo(e));crop.appendChild(el);
@@ -201,13 +200,13 @@ function setYear(s,idx){
       else d.textContent=String(Math.floor(Math.random()*10));
     },45);});
 }
-let k=0,timer=0,manual=false;
+let k=0;
 function play(){show(S[k]);setYear(S[k],k);k=(k+1)%S.length}
-// the arrows: the visitor turns the pages; autoplay stops after the first press
-function go(d){manual=true;clearInterval(timer);k=((k-1+d)%S.length+S.length)%S.length;play()}
+// no autoplay: the first era is shown once, then the visitor turns the eras with the arrows
+function go(d){k=((k-1+d)%S.length+S.length)%S.length;play()}
 document.getElementById('hPrev').addEventListener('click',()=>go(-1));
 document.getElementById('hNext').addEventListener('click',()=>go(1));
 anim(document.getElementById('line'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:800,easing:EASE,fill:'both'});
 anim(dot,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:300,easing:POP});
-document.fonts.ready.then(()=>setTimeout(()=>{if(manual)return;play();timer=setInterval(()=>{const D=window.DECK;if(!D||Math.abs(D.p-D.indexOf(document.getElementById('stage')))<1)play()},SCENE_MS)},400));
+document.fonts.ready.then(()=>setTimeout(play,400));
 })();
