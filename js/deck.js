@@ -17,7 +17,7 @@ if(window.MOB){
   // unitless widths for CSS scaling (collage, type specimen): window and text column
   const size=()=>{const w=root.clientWidth;root.style.setProperty('--vw',w);root.style.setProperty('--cw',w-2*Math.max(20,(w-680)/2))};
   size();addEventListener('resize',()=>{if(!window.__isMob())location.reload();else size()});
-  const menu=open=>{hdr.classList.toggle('open',open);tog.setAttribute('aria-expanded',open);tog.textContent=open?'закрыть':'меню'};
+  const menu=open=>{hdr.classList.toggle('open',open);tog.setAttribute('aria-expanded',open);tog.setAttribute('aria-label',open?'закрыть меню':'меню')};
   tog.addEventListener('click',()=>menu(!hdr.classList.contains('open')));
   const go=DECK.go=n=>{menu(false);n=Math.max(0,Math.min(slides.length-1,n));
     if(n===0)scrollTo({top:0,behavior:reduce?'auto':'smooth'});else slides[n].scrollIntoView({behavior:reduce?'auto':'smooth'})};

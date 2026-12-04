@@ -12,10 +12,39 @@ const figs=F.map(([n,L,T,B,sz,r])=>{
   const a=Math.random()*Math.PI*2,sp=10+Math.random()*10;
   return {el,x:L+B/2,y:T+B/2,r:sz*.42,size:sz,rot:r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vr:(Math.random()-.5)*6,base:sp};
 });
-// phone: the figures stand still in the lower part of the screen (no physics loop), they only drop in once
+// phone: figures fly out of the depth towards the viewer (tunnel), plus a few transparent doubles; no touch interaction
 if(window.MOB){
-  figs.forEach(f=>{const s=f.size*.42;Object.assign(f.el.style,{width:s+'px',height:s+'px',left:(f.x/1440*100)+'%',top:(56+(f.y-260)/640*38)+'%',transform:`translate(-50%,-50%) rotate(${f.rot}deg)`})});
-  figs.forEach((f,i)=>f.el.animate([{opacity:0,translate:'0 40px',scale:.6},{opacity:1,translate:'0 0',scale:1}],{duration:reduce?1:800,delay:200+i*90,easing:'cubic-bezier(.34,1.5,.55,1)',fill:'backwards'}));
+  // the subtitle is fitted to the ink width of «Београд» (ProSRB side bearings ≈ .08em each side)
+  const h1=hero.querySelector('.ttl h1'),sub=hero.querySelector('.ttl p');
+  const fit=()=>{sub.style.fontSize='12px';const fs=parseFloat(getComputedStyle(h1).fontSize),ink=h1.offsetWidth-fs*.16;
+    const w=sub.scrollWidth-12*.12;sub.style.fontSize=(12*ink/w).toFixed(2)+'px'};
+  Promise.all([document.fonts.load('40px ProSRB'),document.fonts.load('12px SRBPRO')]).then(fit,fit);addEventListener('resize',fit);
+  // doubles of some signs — the same as the originals
+  const G=[0,2,4,5,7,8,3,9,1,6,0,5,8,2].map(i=>{const el=document.createElement('div');el.className='fig';
+    el.innerHTML=`<img src="hero/${F[i][0]}.webp" alt="">`;hero.appendChild(el);return {el,size:F[i][4]}});
+  const P=[...figs.map(f=>({el:f.el,size:f.size})),...G];
+  const FAR=7,NEAR=.55,FLY=11;               // depth range and seconds per flight
+  const spawn=(p,d)=>{const a=Math.random()*Math.PI*2,r=.55+Math.random()*.65;
+    p.X=Math.cos(a)*r;p.Y=Math.sin(a)*r*1.25;p.d=d;p.rot=(Math.random()-.5)*50;p.vr=(Math.random()-.5)*14;p.k=.8+Math.random()*.4};
+  const draw=p=>{const W=hero.clientWidth,H=hero.clientHeight,U=Math.min(W,H*.6);
+    const x=W/2+p.X*U/p.d*1.1,y=H*.47+p.Y*U/p.d*1.1,sz=p.size*.62*p.k/p.d;
+    // density grows as the sign comes closer: almost clear in the distance, fully opaque up front
+    const t=Math.max(0,Math.min(1,(FAR-p.d)/(FAR-1.4))),o=t*t*(3-2*t);
+    p.el.style.width=p.el.style.height=p.size*.62*p.k+'px';
+    p.el.style.transform=`translate(${x-sz/2}px,${y-sz/2}px) scale(${1/p.d}) rotate(${p.rot}deg)`;
+    p.el.style.transformOrigin='0 0';p.el.style.opacity=o.toFixed(3);p.el.style.zIndex=Math.round(20-p.d*2);
+    return x+sz/2<0||x-sz/2>W||y+sz/2<0||y-sz/2>H};
+  const adv=(p,dt)=>{p.d-=dt*(FAR-NEAR)/FLY*(p.d/2.2+.25);p.rot+=p.vr*dt;
+    const out=draw(p);if(out&&p.d<2.5||p.d<.08){spawn(p,FAR);draw(p)}};   // leaves only past the edge of the screen
+  // start mid-flight, evenly spread in time (no waves)
+  P.sort(()=>Math.random()-.5).forEach((p,i)=>{spawn(p,FAR);for(let t=FLY*.9*(i+.5)/P.length;t>0;t-=.1)adv(p,.1)});
+  if(reduce){P.forEach(draw)}else{
+    let last=performance.now();
+    const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+      if(hero.getBoundingClientRect().bottom>0)for(const p of P)adv(p,dt);
+      requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }
 }else{
 // soft no-go zones: title and the weather/nav strip
 const zones=[{x:415,y:250,w:610,h:265},{x:90,y:40,w:1260,h:200}];
