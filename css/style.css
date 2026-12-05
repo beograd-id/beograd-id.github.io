@@ -510,3 +510,10 @@ html.mob,.mob body{height:auto;overflow:visible;overscroll-behavior:auto;backgro
 .mob #hdr.open[data-theme=light] .pills{background:#fff;color:#3b342d}
 .mob #hdr.open[data-theme=red] .mtog{background:rgba(255,255,255,.22);--mt:#fff}
 .mob #hdr.open[data-theme=light] .mtog{background:rgba(59,52,45,.08);--mt:#3b342d}
+
+/* телефон: весь наборный текст (Inter) — 12 px; заголовки (SRBPRO) не трогаем */
+.mob #stage .text,.mob #project .p-body,.mob #fact #fD,.mob #districts .d-lead,.mob #districts .d-blocks p,
+.mob #font .f-text p,.mob #font .f-head i,.mob #font .f-name i,
+.mob #citymap .m-lead,.mob #citymap .m-feats p,
+.mob #merch .g-lead p,.mob #merch .g-feats p,.mob #merch .g-about p,.mob #merch .g-foot p{font-size:12px;line-height:1.45}
+.mob #stage .text p.gap,.mob #project .p-body p.gap{height:10px}
