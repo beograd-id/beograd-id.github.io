@@ -26,8 +26,10 @@ if(window.MOB){
   const pool=F.map(()=>[]);figs.forEach((f,i)=>pool[i].push(f.el));
   const take=i=>{let el=pool[i].pop();if(!el){el=document.createElement('div');el.className='fig';
     el.innerHTML=`<img src="hero/${F[i][0]}.webp" alt="">`;hero.appendChild(el)}return el};
+  // a sign flies only once its picture is loaded: no empty frames on a slow connection
+  const ok=F.map(()=>false);
   const live=[];let n=0,acc=0;
-  const launch=()=>{const i=ORDER[n%10],a=n*2.39996+(Math.random()-.5)*.3,r=.6+Math.random()*.55;n++;
+  const launch=()=>{const i=ORDER[n%10];if(!ok[i]){n++;return}const a=n*2.39996+(Math.random()-.5)*.3,r=.6+Math.random()*.55;n++;
     const el=take(i);el.style.display='';
     live.push({i,el,size:F[i][4],X:Math.cos(a)*r,Y:Math.sin(a)*r*1.25,d:FAR,rot:(Math.random()-.5)*50,vr:(Math.random()-.5)*14,k:.85+Math.random()*.3})};
   const draw=p=>{const W=hero.clientWidth,H=hero.clientHeight,U=Math.min(W,H*.6);
@@ -43,14 +45,18 @@ if(window.MOB){
     for(let j=live.length-1;j>=0;j--){const p=live[j];p.d-=dt*SPEED*(p.d/2.2+.25);p.rot+=p.vr*dt;
       if(draw(p)&&p.d<2.5||p.d<.08){p.el.style.display='none';pool[p.i].push(p.el);live.splice(j,1)}}};  // leaves only past the edge
   figs.forEach(f=>f.el.style.display='none');
-  for(let t=0;t<9;t+=.05)tick(.05);            // start mid-stream, as if it had always been flying
-  if(!reduce){
-    let last=performance.now();
-    const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
-      if(hero.getBoundingClientRect().bottom>0)tick(dt);
-      requestAnimationFrame(step)};
-    requestAnimationFrame(step);
-  }
+  const load=i=>new Promise(res=>{const im=new Image();im.onload=()=>{ok[i]=true;res()};im.onerror=()=>res();im.src=`hero/${F[i][0]}.webp`});
+  const start=()=>{
+    for(let t=0;t<9;t+=.05)tick(.05);            // start mid-stream, as if it had always been flying
+    if(!reduce){
+      let last=performance.now();
+      const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+        if(hero.getBoundingClientRect().bottom>0)tick(dt);
+        requestAnimationFrame(step)};
+      requestAnimationFrame(step);
+    }};
+  // wait for the pictures (at most 6 s); a sign whose picture failed is simply skipped
+  Promise.race([Promise.all(F.map((_,i)=>load(i))),new Promise(r=>setTimeout(r,6000))]).then(start);
 }else{
 // soft no-go zones: title and the weather/nav strip
 const zones=[{x:415,y:250,w:610,h:265},{x:90,y:40,w:1260,h:200}];
